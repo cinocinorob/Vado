@@ -26,6 +26,10 @@ export function CarFreeCalendar({ trips, now }: { trips: Trip[]; now: number }) 
     const prev = i > 0 ? new Date(`${grid[i - 1][0].day}T12:00:00`) : null;
     return !prev || prev.getMonth() !== first.getMonth() ? MONTHS[first.getMonth()] : '';
   });
+  // Un nome di mese troppo vicino al successivo (la prima colonna a fine mese) si toglie, per non sovrapporli.
+  for (let i = 0; i < monthMarks.length; i++) {
+    if (monthMarks[i] && (monthMarks[i + 1] || monthMarks[i + 2])) monthMarks[i] = '';
+  }
 
   return (
     <View style={styles.card} accessible accessibilityLabel={`Giorni senza auto nelle ultime ${WEEKS} settimane: ${active}`}>

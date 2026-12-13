@@ -158,9 +158,9 @@ export function GooseBoard({ players, finishLabel }: { players: BoardPlayer[]; f
                   ) : finish ? (
                     <Flag size={Math.min(26, h * 0.5)} color={C.ink} />
                   ) : STARS.has(i) ? (
-                    <Star size={Math.min(20, h * 0.4)} color="rgba(26, 29, 20, 0.28)" />
+                    <Star size={Math.min(20, h * 0.4)} color={i <= mySquare ? 'rgba(26, 29, 20, 0.3)' : C.outline} />
                   ) : (
-                    <Text style={styles.number}>{i + 1}</Text>
+                    <Text style={[styles.number, i <= mySquare && { color: C.onLime }]}>{i + 1}</Text>
                   )}
                 </View>
               );
@@ -206,7 +206,7 @@ export function BoardBadge({ size = 40 }: { size?: number }) {
 
 const styles = StyleSheet.create({
   square: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
-  number: { fontFamily: F.bold, fontSize: 12, color: 'rgba(26, 29, 20, 0.45)' },
+  number: { fontFamily: F.bold, fontSize: 12, color: C.dim },
   label: { fontFamily: F.displayBold, fontSize: 14 },
   pawn: { position: 'absolute' },
   pawnShadow: { position: 'absolute', height: 6, borderRadius: 3, backgroundColor: 'rgba(0, 0, 0, 0.22)' },

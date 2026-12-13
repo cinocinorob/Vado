@@ -124,11 +124,14 @@ function storyPages(y: YearSummary): ReactNode[] {
       <Text style={[styles.caption, { color: C.onMintDim }]}>CO₂ che non hai emesso</Text>
       <Text style={[styles.big, { color: C.onMint }]}>{formatCo2(y.co2)}</Text>
       <View style={styles.forest}>
-        {Array.from({ length: Math.max(1, Math.min(12, Math.round(y.treeDays / 7))) }, (_, i) => (
+        {Array.from({ length: Math.max(1, Math.min(12, Math.floor(y.treeDays / 7))) }, (_, i) => (
           <Tree key={i} species={(['pino', 'leccio', 'cipresso', 'ulivo', 'platano'] as const)[i % 5]} size={44} />
         ))}
       </View>
-      <Text style={[styles.body, { color: C.onMintDim }]}>Un albero adulto ci mette {treeTime(y.co2)} ad assorbirla. Ogni albero qui sopra è una settimana del suo lavoro.</Text>
+      <Text style={[styles.body, { color: C.onMintDim }]}>
+        Un albero adulto ci mette {treeTime(y.co2)} ad assorbirla.
+        {y.treeDays >= 14 ? ` Ogni albero qui sopra è una settimana del suo lavoro${y.treeDays >= 13 * 7 ? ' (fino a 12)' : ''}.` : ''}
+      </Text>
     </Card>,
     <Card key="euro" color={C.coralSoft} ink={C.onCoral}>
       <Text style={[styles.caption, { color: C.onCoralDim }]}>Benzina che non hai comprato</Text>
@@ -172,7 +175,7 @@ function storyPages(y: YearSummary): ReactNode[] {
     );
   }
   out.push(
-    <Card key="giorni" color={C.deep} ink={C.onInk}>
+    <Card key="giorni" color={C.deep} ink={C.onInk} outlined>
       <Text style={[styles.caption, { color: C.onInkDim }]}>Giorni senza auto</Text>
       <CountUp value={y.activeDays} style={[styles.huge, { color: C.lime }]} />
       <Text style={[styles.body, { color: C.onInkDim }]}>
@@ -197,8 +200,9 @@ function Empty({ year }: { year: number }) {
   );
 }
 
-function Card({ color, children }: { color: string; ink: string; children: ReactNode }) {
-  return <View style={[styles.card, { backgroundColor: color }]}>{children}</View>;
+function Card({ color, children, outlined = false }: { color: string; ink: string; children: ReactNode; outlined?: boolean }) {
+  // Il bordo serve alla scheda scura quando anche il fondo è scuro (tema scuro e di stagione).
+  return <View style={[styles.card, { backgroundColor: color }, outlined && { borderWidth: 2, borderColor: C.tonal }]}>{children}</View>;
 }
 
 function dayTs(day: string): number {
