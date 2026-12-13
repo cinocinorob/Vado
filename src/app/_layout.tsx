@@ -61,6 +61,7 @@ export default function RootLayout() {
         <Stack.Screen name="bosco" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="impostazioni" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="storico" options={{ animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="anno" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="benvenuto" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="bus" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="diagnostica" options={{ animation: 'slide_from_bottom' }} />

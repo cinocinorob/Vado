@@ -3,9 +3,11 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Modal, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, G, Polyline } from 'react-native-svg';
+import Svg, { Circle, Defs, G, Pattern, Polyline, Rect } from 'react-native-svg';
 
+import { formatCo2, legCo2 } from '../core/co2';
 import { getMode, type ModeId } from '../core/modes';
+import { eurosFromCo2, formatEuros } from '../core/money';
 import { COMMUTE_BONUS, COMMUTE_MIN_M, TRIP_CAP, capUsedBefore, dayKey, scoreTrip, summarizeDay, type Trip } from '../core/scoring';
 import { loadTrips } from '../storage/trips';
 import { useActiveTrip } from '../tracking/store';
@@ -14,6 +16,8 @@ import { STILL_ON_BOARD_MS, currentLeg, legElapsedMs, pendingTransit, toLegInput
 import { clock, distance, integer, speed } from '../ui/format';
 import { PauseIcon, PlayIcon, StarIcon, StopIcon, SwapIcon } from '../ui/Icons';
 import { Mascot, MascotShapes } from '../ui/Mascot';
+import { useEased } from '../ui/motion';
+import { Pulse } from '../ui/Pulse';
 import { GhostButton, ModeBadge, ModeGrid, Panel, ProgressBar, Screen, StatusChip, text } from '../ui/parts';
 import { C, F, R } from '../ui/theme';
 
@@ -52,6 +56,7 @@ export default function InCorso() {
   const capNow = capUsed + score.legPoints;
   const liveLeg = score.legs[score.legs.length - 1];
   const totalSeconds = trip.legs.reduce((sum, l) => sum + legElapsedMs(l, now), 0) / 1000;
+  const co2Now = score.legs.reduce((sum, l) => sum + legCo2(l), 0);
   const bonusPending = trip.commute && !bonusAlready && score.bonus === 0 && score.meters < COMMUTE_MIN_M;
 
   const transit = pendingTransit(trip);
@@ -116,6 +121,18 @@ export default function InCorso() {
 
       <View style={styles.map}>
         <TrackView path={trip.path} gpsUsable={trip.gpsUsable} paused={trip.paused} />
+        <View style={styles.mapChips} pointerEvents="none">
+          <View style={[styles.mapChip, { backgroundColor: C.mint }]}>
+            <Text style={[styles.mapChipValue, { color: C.onMint }]}>{formatCo2(co2Now)}</Text>
+            <Text style={[styles.mapChipLabel, { color: C.onMintDim }]}>CO₂ evitata</Text>
+          </View>
+          {co2Now > 0 ? (
+            <View style={[styles.mapChip, { backgroundColor: C.limeSoft }]}>
+              <Text style={[styles.mapChipValue, { color: C.onLime }]}>{formatEuros(eurosFromCo2(co2Now))}</Text>
+              <Text style={[styles.mapChipLabel, { color: C.onLime }]}>di benzina</Text>
+            </View>
+          ) : null}
+        </View>
       </View>
 
       {trip.gpsUsable && !trip.background ? (
@@ -150,7 +167,7 @@ export default function InCorso() {
       <Panel style={styles.sheet}>
         <View style={styles.pointsRow}>
           <View style={styles.pointsLine}>
-            <Text style={styles.points}>+{score.legPoints}</Text>
+            <LivePoints value={score.legPoints} />
             <Text style={styles.pointsLabel}>punti</Text>
           </View>
           {score.bonus > 0 || bonusPending ? (
@@ -217,6 +234,26 @@ export default function InCorso() {
   );
 }
 
+/** I punti salgono contando, invece di saltare. */
+function LivePoints({ value }: { value: number }) {
+  const shown = Math.round(useEased(value, 600));
+  return <Text style={styles.points} accessibilityLabel={`${value} punti`}>+{shown}</Text>;
+}
+
+/** Carta a puntini sotto il percorso: dà il senso di una mappa senza mostrarne una. */
+function Paper({ w, h }: { w: number; h: number }) {
+  return (
+    <>
+      <Defs>
+        <Pattern id="paper" width={22} height={22} patternUnits="userSpaceOnUse">
+          <Circle cx={11} cy={11} r={1.6} fill={C.faint} />
+        </Pattern>
+      </Defs>
+      <Rect x={0} y={0} width={w} height={h} fill="url(#paper)" />
+    </>
+  );
+}
+
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <View style={{ flex: 1 }}>
@@ -237,7 +274,15 @@ function TrackView({ path, gpsUsable, paused }: { path: PathPoint[]; gpsUsable: 
   if (path.length < 2) {
     return (
       <View style={styles.waiting} onLayout={onLayout}>
-        <Mascot size={110} />
+        {size.w > 0 ? (
+          <Svg width={size.w} height={size.h} style={StyleSheet.absoluteFill}>
+            <Paper w={size.w} h={size.h} />
+          </Svg>
+        ) : null}
+        <View style={styles.searching}>
+          {!paused && gpsUsable ? <Pulse size={190} color={path.length === 0 ? C.mint : C.lime} style={styles.pulse} /> : null}
+          <Mascot size={110} />
+        </View>
         <Text style={[text.body, { textAlign: 'center' }]}>
           {!gpsUsable
             ? 'Posizione non concessa: conto solo i passi.'
@@ -273,15 +318,18 @@ function TrackView({ path, gpsUsable, paused }: { path: PathPoint[]; gpsUsable: 
     <View style={StyleSheet.absoluteFill} onLayout={onLayout} accessibilityLabel="Disegno del percorso fatto finora">
       {size.w > 0 ? (
         <Svg width={size.w} height={size.h}>
+          <Paper w={size.w} h={size.h} />
           {/* Il percorso è una strada: bordo a inchiostro, corsia lime. */}
           <Polyline points={line} fill="none" stroke={C.deep} strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" />
           <Polyline points={line} fill="none" stroke={C.lime} strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />
           <Circle cx={pts[0].x} cy={pts[0].y} r={8} fill={C.card} stroke={C.text} strokeWidth={3} />
+          <Circle cx={pts[0].x} cy={pts[0].y} r={3} fill={C.text} />
           <G transform={`translate(${(last.x - 28).toFixed(1)} ${(last.y - 28).toFixed(1)}) scale(0.583)`}>
             <MascotShapes disc={C.coral} />
           </G>
         </Svg>
       ) : null}
+      {size.w > 0 && !paused ? <Pulse size={84} color={C.coral} rings={1} period={1800} style={{ position: 'absolute', left: last.x - 42, top: last.y - 42 }} /> : null}
     </View>
   );
 }
@@ -302,6 +350,12 @@ const styles = StyleSheet.create({
   swapLabel: { fontFamily: F.semi, fontSize: 14, color: C.text },
   map: { flex: 1, minHeight: 140, marginVertical: 12, backgroundColor: C.card, borderRadius: R.card, overflow: 'hidden' },
   waiting: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, paddingHorizontal: 24 },
+  searching: { width: 190, height: 190, alignItems: 'center', justifyContent: 'center' },
+  pulse: { position: 'absolute', left: 0, top: 0 },
+  mapChips: { position: 'absolute', left: 12, top: 12, flexDirection: 'row', gap: 8 },
+  mapChip: { borderRadius: 16, paddingVertical: 6, paddingHorizontal: 12 },
+  mapChipValue: { fontFamily: F.displayBold, fontSize: 17 },
+  mapChipLabel: { fontFamily: F.medium, fontSize: 11.5 },
   notice: { fontFamily: F.bold, fontSize: 12.5, lineHeight: 17, color: C.alert, marginBottom: 10 },
   sheet: { borderRadius: R.hero, padding: 20, gap: 16, marginBottom: 6, backgroundColor: C.deep },
   pointsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },

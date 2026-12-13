@@ -1,13 +1,14 @@
 /** Riepilogo a fine tragitto: punti, tratti e perché valgono quanto valgono. */
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TIER_NAMES, goalFor, newlyUnlocked, type BadgeState } from '../core/badges';
 import { monthlyAt, weeklyAt, type ChallengeRun } from '../core/challenges';
 import { journeyById, journeyRun, type Stage as JourneyStage } from '../core/journeys';
-import { formatCo2, totalCo2, treeTime, tripCo2 } from '../core/co2';
+import { TREE_G_PER_DAY, formatCo2, totalCo2, treeTime, tripCo2 } from '../core/co2';
+import { PETROL_PRICE_DATE, eurosFromCo2, formatEuros } from '../core/money';
 import { DEFAULT_SPECIES, plantState, speciesName, type SpeciesId, type Stage } from '../core/plant';
 import { TRIP_CAP, type Trip } from '../core/scoring';
 import { loadJourneys, settleJourney } from '../storage/journey';
@@ -20,7 +21,8 @@ import Svg, { Path } from 'react-native-svg';
 import { Group, SectionTitle } from '../ui/expressive';
 import { HeroBlock } from '../ui/Hero';
 import { Medal } from '../ui/Medal';
-import { buzz } from '../ui/motion';
+import { CountUp } from '../ui/CountUp';
+import { buzz, prefersReducedMotion } from '../ui/motion';
 import { BonusRow, GhostButton, Header, LegRow, PrimaryButton, Screen, text } from '../ui/parts';
 import { ShareSheet, type ShareData } from '../ui/ShareCard';
 import { ShareIcon } from '../ui/Icons';
@@ -30,14 +32,51 @@ import { SHAPES } from '../ui/shapes';
 import { Sprout, Tree } from '../ui/Sprout';
 import { C, F, R } from '../ui/theme';
 
-/** La medaglia entra con un piccolo rimbalzo. */
+/** La medaglia si "stampa": cala dall'alto, grande e storta, e si posa con un rimbalzo. */
 function Pop({ style, children }: { style: StyleProp<ViewStyle>; children: ReactNode }) {
-  const [scale] = useState(() => new Animated.Value(0.4));
+  const [k] = useState(() => new Animated.Value(prefersReducedMotion() ? 1 : 0));
   useEffect(() => {
-    Animated.spring(scale, { toValue: 1, friction: 4, tension: 60, useNativeDriver: true }).start();
-  }, [scale]);
-  return <Animated.View style={[style, { transform: [{ scale }] }]}>{children}</Animated.View>;
+    if (prefersReducedMotion()) return;
+    Animated.sequence([
+      Animated.delay(250),
+      Animated.spring(k, { toValue: 1, friction: 5, tension: 70, useNativeDriver: true }),
+    ]).start();
+  }, [k]);
+  const scale = k.interpolate({ inputRange: [0, 1], outputRange: [1.9, 1] });
+  const rotate = k.interpolate({ inputRange: [0, 1], outputRange: ['-18deg', '0deg'] });
+  const opacity = k.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0, 1, 1] });
+  return <Animated.View style={[style, { opacity, transform: [{ scale }, { rotate }] }]}>{children}</Animated.View>;
 }
+
+/** Il biscotto dietro la medaglia gira piano, come un sigillo. */
+function Spin({ children }: { children: ReactNode }) {
+  const [v] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const loop = Animated.loop(Animated.timing(v, { toValue: 1, duration: 24000, easing: Easing.linear, useNativeDriver: true }));
+    loop.start();
+    return () => loop.stop();
+  }, [v]);
+  const rotate = v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
+  return <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ rotate }] }]}>{children}</Animated.View>;
+}
+
+/** Fino a 10 alberi, uno per ogni giorno di lavoro di un albero adulto; oltre si scrive il numero. */
+function TreeDays({ grams }: { grams: number }) {
+  const days = grams / TREE_G_PER_DAY;
+  if (days < 1) return null;
+  const whole = Math.floor(days);
+  const shown = Math.min(10, whole);
+  return (
+    <View style={styles.treeDays} accessible accessibilityLabel={`${whole} giorni di lavoro di un albero adulto`}>
+      {Array.from({ length: shown }, (_, i) => (
+        <Tree key={i} species={TREE_ROW[i % TREE_ROW.length]} size={30} />
+      ))}
+      {whole > shown ? <Text style={styles.treeMore}>+{whole - shown}</Text> : null}
+    </View>
+  );
+}
+const TREE_ROW: SpeciesId[] = ['pino', 'leccio', 'cipresso', 'ulivo', 'platano'];
 
 type Growth = { text: string; stage: Stage; tree: SpeciesId | null; species?: SpeciesId };
 
@@ -140,20 +179,32 @@ export default function Riepilogo() {
     <Screen bleed>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         <HeroBlock caption="Tragitto concluso" title="Riepilogo">
-          <Text style={styles.heroPoints}>+{trip.total}</Text>
+          <CountUp value={trip.total} prefix="+" style={styles.heroPoints} />
           <Text style={styles.heroLabel}>punti</Text>
-          <Text style={styles.heroDetail}>
-            {km(trip.meters)} in {duration(seconds)}
-          </Text>
+          <View style={styles.heroChips}>
+            <View style={styles.heroChip}>
+              <Text style={styles.heroChipText}>{km(trip.meters)}</Text>
+            </View>
+            <View style={styles.heroChip}>
+              <Text style={styles.heroChipText}>{duration(seconds)}</Text>
+            </View>
+            {co2 > 0 ? (
+              <View style={[styles.heroChip, styles.heroChipDark]}>
+                <Text style={[styles.heroChipText, { color: C.onStrong }]}>{formatEuros(eurosFromCo2(co2))} risparmiati</Text>
+              </View>
+            ) : null}
+          </View>
         </HeroBlock>
 
         <View style={styles.body}>
           {medals.map((medal) => (
             <View key={medal.id} style={styles.prize} accessible accessibilityLabel={`${prizeCaption(medal)}: ${medal.name}. ${goalFor(medal, medal.tiers[medal.level - 1])}`}>
               <Pop style={styles.halo}>
-                <Svg width={200} height={200} viewBox="0 0 96 96" style={StyleSheet.absoluteFill}>
-                  <Path d={SHAPES.cookie12} fill={C.card} transform="rotate(11 48 48)" />
-                </Svg>
+                <Spin>
+                  <Svg width={200} height={200} viewBox="0 0 96 96">
+                    <Path d={SHAPES.cookie12} fill={C.card} transform="rotate(11 48 48)" />
+                  </Svg>
+                </Spin>
                 <View>
                   <Medal id={medal.id} look="sbloccata" size={156} level={medal.level} label={`Medaglia ${medal.name}`} />
                 </View>
@@ -185,15 +236,19 @@ export default function Riepilogo() {
             <View style={styles.co2}>
               <Text style={styles.co2Label}>CO₂ evitata</Text>
               <Text style={styles.co2Value}>{formatCo2(co2)}</Text>
+              <TreeDays grams={co2} />
               <View style={styles.co2Facts}>
                 <Text style={[styles.co2Fact, styles.co2First]}>Un albero adulto ci mette {treeTime(co2)} ad assorbirla</Text>
+                <Text style={styles.co2Fact}>Benzina non comprata: circa {formatEuros(eurosFromCo2(co2))}</Text>
                 {totalG > co2 ? (
                   <Text style={[styles.co2Fact, styles.co2Last]}>
                     Da quando usi Vado: {formatCo2(totalG)}, {treeTime(totalG)} di lavoro di un albero
                   </Text>
                 ) : null}
               </View>
-              <Text style={styles.co2Note}>Stima: 167 g di CO₂ per ogni km che avresti fatto in auto (media italiana, ISPRA).</Text>
+              <Text style={styles.co2Note}>
+                Stima: 167 g di CO₂ per ogni km che avresti fatto in auto (media italiana, ISPRA). Euro: la benzina che quella CO₂ avrebbe richiesto, al prezzo medio di {PETROL_PRICE_DATE} (Ministero delle imprese); senza usura, parcheggio né biglietti.
+              </Text>
             </View>
           ) : null}
 
@@ -279,7 +334,7 @@ export default function Riepilogo() {
       <Confetti run={medals.length > 0 || !!game?.up || !!game?.allDone} />
       <ShareSheet data={sharing} onClose={() => setSharing(null)} />
 
-      <View style={[styles.cta, { bottom: insets.bottom + 16 }]}>
+      <View style={[styles.cta, { paddingBottom: insets.bottom + 16 }]}>
         <PrimaryButton label="Fine" onPress={() => router.dismissTo('/')} />
       </View>
     </Screen>
@@ -306,11 +361,10 @@ const styles = StyleSheet.create({
   postTitle: { fontFamily: F.displayBold, fontSize: 24, lineHeight: 29, color: C.text },
   postMore: { fontFamily: F.semi, fontSize: 13, color: C.dim, marginTop: 4 },
   postText: { fontFamily: F.medium, fontSize: 14.5, lineHeight: 21, color: C.text },
-  scroll: { paddingBottom: 116 },
+  scroll: { paddingBottom: 132 },
   body: { paddingHorizontal: 16, paddingTop: 12, gap: 12 },
   heroPoints: { fontFamily: F.displayBold, fontSize: 96, lineHeight: 104, letterSpacing: -3, color: C.ink },
   heroLabel: { fontFamily: F.semi, fontSize: 18, color: C.ink, marginTop: -6 },
-  heroDetail: { fontFamily: F.medium, fontSize: 14, color: C.onLime, marginTop: 4 },
   prize: { backgroundColor: C.lime, borderRadius: R.hero, alignItems: 'center', paddingVertical: 22, paddingHorizontal: 20 },
   halo: { width: 200, height: 200, alignItems: 'center', justifyContent: 'center' },
   prizeChip: { height: 30, paddingHorizontal: 14, borderRadius: 15, backgroundColor: C.strong, justifyContent: 'center', marginTop: 10 },
@@ -327,5 +381,12 @@ const styles = StyleSheet.create({
   co2First: { borderTopLeftRadius: 20, borderTopRightRadius: 20 },
   co2Last: { borderBottomLeftRadius: 20, borderBottomRightRadius: 20 },
   co2Note: { fontFamily: F.body, fontSize: 12, lineHeight: 17, color: C.onMintDim, marginTop: 12 },
-  cta: { position: 'absolute', left: 20, right: 20 },
+  // Il pulsante "Fine" sta su una fascia del colore di fondo: il testo scorre sotto senza sovrapporsi.
+  cta: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 12, backgroundColor: C.bg },
+  heroChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
+  heroChip: { height: 30, paddingHorizontal: 12, borderRadius: 15, backgroundColor: 'rgba(255, 255, 255, 0.55)', justifyContent: 'center' },
+  heroChipDark: { backgroundColor: C.strong },
+  heroChipText: { fontFamily: F.bold, fontSize: 13, color: C.ink },
+  treeDays: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: 2, marginTop: 8 },
+  treeMore: { fontFamily: F.displayBold, fontSize: 18, color: C.onMint, marginLeft: 6, marginBottom: 4 },
 });

@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { formatCo2, treeTime } from '../core/co2';
-import { bestDay, months, weeks } from '../core/history';
+import { FAMILIES, bestDay, months, weeks, type Family } from '../core/history';
 import { monthName } from '../core/social';
 import type { Trip } from '../core/scoring';
 import { loadTrips } from '../storage/trips';
@@ -12,6 +12,7 @@ import { Group, SectionTitle } from '../ui/expressive';
 import { dateLabel, km } from '../ui/format';
 import { CloseIcon, ShareIcon } from '../ui/Icons';
 import { ShareSheet, type ShareData } from '../ui/ShareCard';
+import { FAMILY_COLOR, FAMILY_LABEL } from '../ui/families';
 import { usePlant } from '../ui/usePlant';
 import { GhostButton, Header, RoundButton, Screen, text } from '../ui/parts';
 import { C, F, R } from '../ui/theme';
@@ -42,7 +43,11 @@ export default function Storico() {
   );
 
   const w = weeks(trips, now, 8);
-  const m = months(trips, now, 6).reverse();
+  const allMonths = months(trips, now, 6).reverse();
+  // I mesi vuoti non occupano una riga ciascuno: si tengono il mese corrente e quelli con tragitti.
+  const m = allMonths.filter((p, i) => i === 0 || p.trips > 0);
+  const hiddenMonths = allMonths.length - m.length;
+  const used = new Set<Family>(FAMILIES.filter((f) => w.some((p) => p.byFamily[f] > 0)));
   const top = Math.max(1, ...w.map((p) => p.points));
   const best = bestDay(trips);
   const thisWeek = w[w.length - 1];
@@ -80,17 +85,36 @@ export default function Storico() {
           <Text style={styles.chartValue}>{thisWeek.points} questa settimana</Text>
           <View style={styles.chart} accessible accessibilityLabel={`Punti delle ultime 8 settimane: ${w.map((p) => p.points).join(', ')}`}>
             {w.map((p, i) => {
-              const h = p.points > 0 ? Math.max(6, (p.points / top) * BAR_H) : 4;
+              const h = p.points > 0 ? Math.max(8, (p.points / top) * BAR_H) : 4;
               const current = i === w.length - 1;
               return (
                 <View key={p.start} style={styles.barCol}>
-                  <Text style={styles.barValue}>{p.points > 0 ? p.points : ''}</Text>
-                  <View style={[styles.bar, { height: h, backgroundColor: current ? C.strong : p.points > 0 ? C.lime : C.tonal }]} />
+                  <Text style={[styles.barValue, current && { fontFamily: F.bold, color: C.text }]}>{p.points > 0 ? p.points : ''}</Text>
+                  {p.points > 0 ? (
+                    // Barra a fette: dal basso a piedi, bici, mezzi, auto e in cima il bonus.
+                    <View style={[styles.bar, { height: h }, current && styles.barCurrent]}>
+                      {[...FAMILIES].reverse().map((f) =>
+                        p.byFamily[f] > 0 ? <View key={f} style={{ flex: p.byFamily[f], backgroundColor: FAMILY_COLOR[f] }} /> : null,
+                      )}
+                    </View>
+                  ) : (
+                    <View style={[styles.bar, { height: h, backgroundColor: C.tonal }]} />
+                  )}
                   <Text style={[styles.barLabel, current && { fontFamily: F.bold, color: C.text }]}>{weekLabel(p.start)}</Text>
                 </View>
               );
             })}
           </View>
+          {used.size > 0 ? (
+            <View style={styles.legend}>
+              {FAMILIES.filter((f) => used.has(f)).map((f) => (
+                <View key={f} style={styles.legendItem}>
+                  <View style={[styles.legendDot, { backgroundColor: FAMILY_COLOR[f] }]} />
+                  <Text style={styles.legendText}>{FAMILY_LABEL[f]}</Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
         </View>
 
         {thisWeek.carFreeMeters > 0 ? <GhostButton label="Condividi la settimana" icon={<ShareIcon size={18} />} onPress={shareWeek} /> : null}
@@ -111,6 +135,11 @@ export default function Storico() {
             </View>
           ))}
         </Group>
+        {hiddenMonths > 0 ? (
+          <Text style={[text.small, { paddingHorizontal: 4 }]}>
+            {hiddenMonths === 1 ? 'Un altro mese degli ultimi sei è senza tragitti.' : `Altri ${hiddenMonths} mesi degli ultimi sei sono senza tragitti.`}
+          </Text>
+        ) : null}
 
         {best ? (
           <View style={styles.best}>
@@ -137,7 +166,12 @@ const styles = StyleSheet.create({
   chartValue: { fontFamily: F.displayBold, fontSize: 26, lineHeight: 32, color: C.text },
   chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, marginTop: 14, height: BAR_H + 40 },
   barCol: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
-  bar: { width: '100%', borderRadius: 10 },
+  bar: { width: '100%', borderRadius: 10, overflow: 'hidden' },
+  barCurrent: { borderWidth: 2, borderColor: C.text },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 14 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  legendDot: { width: 12, height: 12, borderRadius: 4 },
+  legendText: { fontFamily: F.medium, fontSize: 12.5, color: C.dim },
   barValue: { fontFamily: F.semi, fontSize: 11, color: C.dim },
   barLabel: { fontFamily: F.medium, fontSize: 11, color: C.dim },
   month: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 62, paddingVertical: 10 },

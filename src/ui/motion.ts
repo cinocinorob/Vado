@@ -13,6 +13,11 @@ AccessibilityInfo.isReduceMotionEnabled()
   })
   .catch(() => undefined);
 
+/** Vero se il telefono chiede meno animazioni. */
+export function prefersReducedMotion(): boolean {
+  return reduceMotion;
+}
+
 /** Un valore che va verso `target` in `duration` ms, con una frenata morbida. */
 export function useEased(target: number, duration = 700): number {
   const [value, setValue] = useState(reduceMotion ? target : 0);

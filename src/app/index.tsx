@@ -10,6 +10,8 @@ import { appName } from '../core/health';
 import { getMode } from '../core/modes';
 import { missionsOf, streakState } from '../core/game';
 import { DAILY_GOAL, dayKey, summarizeDay, type Trip } from '../core/scoring';
+import { formatEuros } from '../core/money';
+import { yearRecapFor, yearSummary } from '../core/year';
 import { connectHealth, refreshHealth, type HealthState } from '../health/sync';
 import { openHealthSettings } from '../health/connect';
 import { applyReminders } from '../reminders/schedule';
@@ -22,7 +24,7 @@ import { welcomeSeen } from '../storage/welcome';
 import { useActiveTrip } from '../tracking/store';
 import { restoreTracking } from '../tracking/tracker';
 import { currentLeg } from '../tracking/tripState';
-import { dateLabel, integer } from '../ui/format';
+import { dateLabel, integer, km } from '../ui/format';
 import { BottomNav, NAV_SPACE } from '../ui/BottomNav';
 import { FreezeShield, MissionsCard } from '../ui/Game';
 import { Group, SectionTitle, ShapeBadge } from '../ui/expressive';
@@ -39,7 +41,6 @@ import { WavyRing } from '../ui/Wavy';
 export default function Oggi() {
   const [trips, setTrips] = useState<Trip[]>([]);
   const [update, setUpdate] = useState<Latest | null>(null);
-  const [compactFab, setCompactFab] = useState(false);
   const [health, setHealth] = useState<HealthState | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [healthNote, setHealthNote] = useState<string | null>(null);
@@ -129,6 +130,10 @@ export default function Oggi() {
   const serie = streakState(trips, now);
   const days = serie.days;
   const missions = missionsOf(trips, dayKey(now));
+  // Da dicembre a gennaio: il riepilogo dell'anno, se nell'anno c'è almeno un tragitto senza auto.
+  const recapYear = yearRecapFor(now);
+  const recapAll = recapYear ? yearSummary(trips, recapYear) : null;
+  const recap = recapAll && recapAll.carFreeMeters > 0 ? recapAll : null;
   const rows = today.trips.flatMap((trip) => [
     ...trip.legs.map((leg, i) => ({
       key: `${trip.id}-${i}`,
@@ -184,12 +189,6 @@ export default function Oggi() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
-        scrollEventThrottle={100}
-        onScroll={(e) => {
-          // Scorrendo, "Parti" si stringe al solo simbolo per non coprire le schede.
-          const down = e.nativeEvent.contentOffset.y > 80;
-          if (down !== compactFab) setCompactFab(down);
-        }}
       >
         <PageTitle
           caption={dateLabel(now)}
@@ -347,6 +346,26 @@ export default function Oggi() {
 
           {rows.length > 0 ? <Text style={[text.small, styles.hint]}>Tieni premuto un tragitto per segnalarlo o cancellarlo.</Text> : null}
 
+          {recap ? (
+            <Pressable
+              onPress={() => router.push({ pathname: '/anno', params: { anno: String(recap.year) } })}
+              accessibilityRole="button"
+              accessibilityLabel={`Il tuo ${recap.year} con Vado`}
+              style={({ pressed }) => [styles.recap, pressed && { transform: [{ scale: 0.98 }] }]}
+            >
+              <ShapeBadge shape="cookie12" color={C.lime} size={64}>
+                <Text style={styles.recapYear}>{String(recap.year).slice(2)}</Text>
+              </ShapeBadge>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.recapTitle}>Il tuo {recap.year} con Vado</Text>
+                <Text style={styles.recapText}>
+                  {km(recap.carFreeMeters)} senza auto, {formatEuros(recap.euros)} di benzina risparmiati. Sfoglia il tuo anno.
+                </Text>
+              </View>
+              <ChevronIcon size={16} color={C.lime} />
+            </Pressable>
+          ) : null}
+
           <MissionsCard missions={missions} />
 
           {isHalloweenSeason(now) ? <CandyCard count={candies(trips, now)} open={candyOpen(now)} onPress={() => router.push('/classifica')} /> : null}
@@ -411,7 +430,7 @@ export default function Oggi() {
         </View>
       </ScrollView>
 
-      <BottomNav current="oggi" tripActive={!!active} compact={compactFab} />
+      <BottomNav current="oggi" tripActive={!!active} />
     </Screen>
   );
 }
@@ -427,6 +446,10 @@ const styles = StyleSheet.create({
   forgotIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
   forgotTitle: { fontFamily: F.bold, fontSize: 15.5, color: C.text },
   scroll: { paddingBottom: NAV_SPACE },
+  recap: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.deep, borderRadius: R.card, padding: 14, paddingRight: 18 },
+  recapYear: { fontFamily: F.displayBold, fontSize: 22, color: C.ink },
+  recapTitle: { fontFamily: F.displayBold, fontSize: 19, color: C.lime },
+  recapText: { fontFamily: F.medium, fontSize: 13.5, lineHeight: 18, color: C.onInkDim },
   body: { paddingHorizontal: 16, paddingTop: 16, gap: 12 },
   bats: { position: 'absolute', left: 6, top: 4, opacity: 0.85 },
   glow: { position: 'absolute', width: 280, height: 280, borderRadius: 140, left: -80, top: -110, backgroundColor: 'rgba(255, 255, 255, 0.12)' },

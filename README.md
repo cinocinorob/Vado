@@ -436,7 +436,7 @@ simulati di 2 km il filtro tende a **sottostimare** del 5–10% tra gli isolati,
 mai sovrastimato oltre il 15%. Sui tratti di poche centinaia di metri l'errore è più ampio. Le prove qui sopra
 servono a sostituire queste stime con misure vere.
 
-Dopo ogni modifica: `npm test` (227 controlli automatici, più la prova del server), `npm run typecheck` e `npm run lint`. GitHub li esegue
+Dopo ogni modifica: `npm test` (243 controlli automatici, più la prova del server), `npm run typecheck` e `npm run lint`. GitHub li esegue
 comunque prima di costruire l'app, e si ferma se falliscono.
 
 ## Limiti noti
@@ -583,3 +583,27 @@ riconoscimento di bus e metro su casi veri.
 - **Informativa pubblica:** `PRIVACY.md`, all'indirizzo https://github.com/cinocinorob/Vado/blob/main/PRIVACY.md.
 - **Icona e schermata di avvio:** germoglio a due foglie a V su lime (`assets/`), disegnato in SVG.
 - **Tetto giornaliero sul server:** 300 punti per persona al giorno (ora di Roma) in `vado_push_scores`.
+
+## Versione 49 (dicembre 2026): grafica e anno
+
+- **"Parti" dentro la barra in basso** (`src/ui/BottomNav.tsx`): il pulsante non galleggia più sopra le schede e non copre
+  "Viaggio non registrato", missioni o codici d'invito. Barra con angoli tondi in alto, come Material 3 Expressive.
+- **Tragitto in corso:** carta a puntini sotto il percorso (dà il senso di una mappa senza mostrarne una), onda radar
+  mentre si cerca il segnale e sulla posizione attuale, CO₂ ed euro che maturano in alto, punti che salgono contando.
+- **Riepilogo:** punti che salgono, km, tempo ed euro in etichette nel blocco lime, medaglia che "si stampa" (cala grande
+  e storta e si posa) con il sigillo che gira piano, una fila di alberi (un albero per giorno di lavoro di un albero
+  adulto, fino a 10), pulsante "Fine" su una fascia che non copre il testo.
+- **Storico:** barre divise per mezzo (a piedi, bici, mezzi e treno, auto, bonus) con legenda; i mesi senza tragitti
+  non occupano più una riga ciascuno (`byFamily` in `src/core/history.ts`).
+- **Calendario dei giorni senza auto** nella scheda Io (`src/ui/CarFreeCalendar.tsx`): 15 settimane, cinque livelli fissi
+  (0, sotto 2 km, sotto 5, sotto 10, da 10 km in su), così un giorno non cambia colore quando ne arriva uno migliore.
+- **Tabellone delle sfide:** la strada si vede tra le caselle, il tratto già fatto è corallo e le caselle passate sono lime
+  chiaro; la tua casella ha il bordo.
+- **Il tuo anno con Vado** (`src/app/anno.tsx`, regole in `src/core/year.ts`): schede da sfogliare con km, CO₂ e alberi,
+  euro di benzina, mezzo dell'anno, mese migliore, giorni senza auto e serie più lunga; cartoncino da condividere.
+  In Oggi compare dal 1° dicembre al 31 gennaio (a gennaio per l'anno appena finito); dalla scheda Io sempre.
+- **Euro risparmiati** (`src/core/money.ts`): la CO₂ evitata riportata a litri di benzina (2,31 kg di CO₂ per litro, da cui
+  circa 7,2 l/100 km per l'auto media ISPRA) al prezzo medio della benzina self rilevato dal Ministero delle imprese
+  (1,89 €/l, 9-10 dicembre 2026): circa 14 centesimi per km. Solo carburante: niente usura, parcheggio, assicurazione,
+  e non si toglie il biglietto dei mezzi. Il prezzo va aggiornato a mano in `PETROL_EUR_PER_L`.
+- La prova sul telefono simulato fotografa anche il calendario e le schede dell'anno (`check_anno`).

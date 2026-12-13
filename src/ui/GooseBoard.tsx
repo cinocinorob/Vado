@@ -34,7 +34,9 @@ export const SQUARES = COLS * ROWS;
 const GAP = 6;
 /** Caselle "fortunate", solo per dare ritmo al tabellone. */
 const STARS = new Set([4, 9, 13, 17]);
-const TINTS = [C.limeSoft, C.mint, C.coralSoft, '#F1EEE4'];
+/** Caselle ancora da fare: neutre. Quelle già passate da te: lime chiaro, così il cammino fatto si legge da solo. */
+const AHEAD = C.tonal;
+const PASSED = C.limeSoft;
 
 /** Riga e colonna della casella i: si parte in basso a sinistra e si sale a serpentina. */
 function cell(i: number): { row: number; col: number } {
@@ -107,10 +109,14 @@ export function GooseBoard({ players, finishLabel }: { players: BoardPlayer[]; f
     return group.length > 1 ? -spread / 2 + (spread * i) / (group.length - 1) : 0;
   };
 
-  const centers = Array.from({ length: SQUARES }, (_, i) => {
+  const center = (i: number) => {
     const { row, col } = cell(i);
     return `${col * (tile + GAP) + tile / 2},${row * (h + GAP) + h / 2}`;
-  }).join(' ');
+  };
+  const centers = Array.from({ length: SQUARES }, (_, i) => center(i)).join(' ');
+  const me = players.find((p) => p.me);
+  const mySquare = me ? squareOf(me.ratio) : -1;
+  const walked = mySquare > 0 ? Array.from({ length: mySquare + 1 }, (_, i) => center(i)).join(' ') : '';
 
   const ranked = [...players].sort((a, b) => b.ratio - a.ratio);
   const summary = ranked.map((p, i) => `${i + 1}º ${p.name}, casella ${squareOf(p.ratio) + 1} di ${SQUARES}`).join('; ');
@@ -121,13 +127,15 @@ export function GooseBoard({ players, finishLabel }: { players: BoardPlayer[]; f
         {width > 0 ? (
           <>
             <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
-              <Polyline points={centers} fill="none" stroke={C.faint} strokeWidth={10} strokeLinejoin="round" strokeLinecap="round" />
+              {/* La strada passa sotto le caselle e si vede negli spazi: dice da che parte si va. */}
+              <Polyline points={centers} fill="none" stroke={C.tonal} strokeWidth={Math.max(10, h * 0.34)} strokeLinejoin="round" strokeLinecap="round" />
+              {walked ? <Polyline points={walked} fill="none" stroke={C.coral} strokeWidth={Math.max(6, h * 0.16)} strokeLinejoin="round" strokeLinecap="round" /> : null}
             </Svg>
             {Array.from({ length: SQUARES }, (_, i) => {
               const { row, col } = cell(i);
               const start = i === 0;
               const finish = i === SQUARES - 1;
-              const bg = start ? C.strong : finish ? C.lime : TINTS[i % TINTS.length];
+              const bg = start ? C.strong : finish ? C.lime : i <= mySquare ? PASSED : AHEAD;
               return (
                 <View
                   key={i}
@@ -140,6 +148,8 @@ export function GooseBoard({ players, finishLabel }: { players: BoardPlayer[]; f
                       height: h,
                       backgroundColor: bg,
                       borderRadius: finish || start ? h / 2.4 : 14,
+                      borderWidth: i === mySquare && !start && !finish ? 2 : 0,
+                      borderColor: C.coral,
                     },
                   ]}
                 >

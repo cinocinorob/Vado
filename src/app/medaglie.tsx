@@ -17,12 +17,13 @@ import { loadTrips } from '../storage/trips';
 import { loadWins, NO_WINS, type Wins } from '../storage/wins';
 import { useActiveTrip } from '../tracking/store';
 import { BottomNav, NAV_SPACE } from '../ui/BottomNav';
+import { CarFreeCalendar } from '../ui/CarFreeCalendar';
 import { PersonalChallenges } from '../ui/ChallengeCard';
 import { LevelStrip } from '../ui/Game';
 import { levelOf, totalXp } from '../core/game';
 import { Group, SectionTitle, WeekStrip } from '../ui/expressive';
 import { HeroBlock } from '../ui/Hero';
-import { ChartIcon, ChevronIcon, GearIcon } from '../ui/Icons';
+import { ChartIcon, ChevronIcon, GearIcon, StarIcon } from '../ui/Icons';
 import { Medal, TIER_COLORS, type MedalLook } from '../ui/Medal';
 import { buzz } from '../ui/motion';
 import { ProgressBar, Screen, text } from '../ui/parts';
@@ -155,6 +156,13 @@ export default function Medaglie() {
               <Text style={styles.linkText}>Storico: settimane e mesi</Text>
               <ChevronIcon size={16} />
             </Pressable>
+            <Pressable onPress={() => router.push({ pathname: '/anno', params: { anno: String(new Date(now).getFullYear()) } })} accessibilityRole="button" style={styles.link}>
+              <View style={styles.linkIcon}>
+                <StarIcon size={20} color={C.text} filled />
+              </View>
+              <Text style={styles.linkText}>Il tuo {new Date(now).getFullYear()} con Vado</Text>
+              <ChevronIcon size={16} />
+            </Pressable>
             <Pressable onPress={() => router.push('/impostazioni')} accessibilityRole="button" accessibilityLabel="Apri le impostazioni" style={styles.link}>
               <View style={styles.linkIcon}>
                 <GearIcon size={20} />
@@ -166,6 +174,7 @@ export default function Medaglie() {
 
           <SectionTitle title="La tua settimana" />
           <WeekStrip activeDays={new Set(trips.filter((t) => t.total > 0).map((t) => t.day))} now={now} />
+          <CarFreeCalendar trips={trips} now={now} />
 
           <SectionTitle title="Sfide in corso" />
           <PersonalChallenges week={weeklyAt(trips, now)} month={monthlyAt(trips, now)} now={now} tree={{ species: plant.species, stage: plant.stage, trees: plant.trees }} />

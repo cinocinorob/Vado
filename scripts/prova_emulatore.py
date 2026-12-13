@@ -556,6 +556,38 @@ def check_storico() -> str:
     return "ok"
 
 
+def check_anno() -> str:
+    """Calendario dei giorni senza auto e "Il tuo anno con Vado", dalla scheda Io."""
+    tap(wait_for("Io", 30, "aprendo la scheda Io per l'anno", exact=True))
+    wait_for("sbloccate", 30, "aprendo la scheda Io")
+    if scroll_to("senza auto nelle ultime", swipes=8):
+        screenshot("calendario")
+    adb("shell", "input", "swipe", "540", "700", "540", "1700", "300")
+    adb("shell", "input", "swipe", "540", "700", "540", "1700", "300")
+    link = scroll_to("con Vado", swipes=10)
+    if not link:
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        wait_for("Tragitti di oggi", 30, "tornando a Oggi dalla scheda Io")
+        return "collegamento all'anno non trovato"
+    tap(link)
+    result = "ok"
+    if not wait_for("km senza auto", 15, "aprendo l'anno", required=False):
+        result = "l'anno non si apre: " + visible_text()[:300]
+    else:
+        time.sleep(1.5)
+        screenshot("anno-1")
+        for i in range(2, 7):
+            adb("shell", "input", "swipe", "950", "1200", "130", "1200", "250")
+            time.sleep(1.5)
+            screenshot(f"anno-{i}")
+        check_alive("sfogliando l'anno")
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    wait_for("con Vado", 30, "tornando alla scheda Io dall'anno")
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    wait_for("Tragitti di oggi", 30, "tornando a Oggi dalla scheda Io")
+    return result
+
+
 def check_bosco() -> str:
     """CO₂ su Oggi, schermata del germoglio e interruttore della pausa (acceso e spento)."""
     log("controllo la CO₂ e apro il germoglio")
@@ -1007,6 +1039,8 @@ def main() -> None:
     journeys = check_percorsi()
     plant = check_bosco()
     history = check_storico()
+    year = check_anno()
+    log(f"anno: {year}")
     board = check_leaderboard()
     backup = check_backup() if board == "ok" else "non provato: manca il profilo"
     bus = check_bus()
