@@ -151,8 +151,8 @@ def finish_button() -> dict | None:
         for x in range(0, width, step):
             o = header + (y * width + x) * 4
             r, g, b = raw[o], raw[o + 1], raw[o + 2]
-            # Corallo dell'app (#FF8A65) o zucca del tema Halloween (#FF8A2A).
-            if r > 235 and 120 < g < 158 and (85 < b < 120 or 25 < b < 60):
+            # Corallo dell'app (#FF8A65), zucca di Halloween (#FF8A2A) o rosso di Natale (#FF7468).
+            if r > 235 and 105 < g < 158 and (85 < b < 120 or 25 < b < 60):
                 row.append(x)
         if len(row) >= wide_row:
             if previous_y is None or y - previous_y > step:
