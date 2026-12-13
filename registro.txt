@@ -1,0 +1,45 @@
+[prova 08:56:06] installo l'app
+[prova 08:56:21] apro l'app
+[prova 08:56:37] apro Nuovo tragitto
+[prova 08:56:45] premo Avvia e rispondo alle richieste di permesso
+[prova 08:56:51] finestra di permesso: 'Allow Vado to access this device’s location?'
+[prova 08:56:56] finestra di permesso: 'Allow Vado to send you notifications?'
+[prova 08:57:24] permessi concessi: 2
+[prova 08:57:25] cammino per 90 secondi con l'app aperta
+[prova 08:59:07] percorsi davvero 126 m, l'app ne mostra None
+[prova 08:59:07] mando l'app in secondo piano e cammino altri 60 secondi
+[prova 08:59:09] servizio in primo piano attivo: True
+[prova 09:00:10] riapro l'app
+[prova 09:00:26] percorsi davvero 210 m, l'app ne mostra None
+[prova 09:00:26] termino il tragitto
+[prova 09:00:34] riepilogo: distanza 205.0 m | Tragitto concluso | Riepilogo | +2 | +2 | punti | 0,2 km | 3 min | 0,03 € risparmiati | Nuova medaglia: Primo passo. Il primo tragitto a piedi | Medaglia Primo passo | Nuova medaglia | Primo passo | Il primo tragitto a piedi | Tratti | A piedi | 205 m · 3 min | Dichiarato | +2 | CO₂ evitata | Fine | Fine
+[prova 09:00:39] apro le medaglie
+[prova 09:01:06] medaglie: 1 di 22 medaglie sbloccate | Io | Medaglia Maratoneta | 42 | Prossima medaglia | Maratoneta | 42 km a piedi | 0,2 di 42 km | ne mancano 41,8 km | Livello 1, Pedone. 2 di 100 punti esperienza per il prossimo livello | 1 | Livello 1 · Pedone | 2 / 100 XP | L'esperienza (XP) viene dai punti dei tragitti e dalle missioni del giorno. Non conta in classifica: lì valgono solo i punti. | Germoglio e bosco | Germoglio e bosco | Storico: settimane e mesi | Storico: settimane e mesi | Il tuo 2026 con Vado | Il tuo 2026 con Vado | Apri le impostazioni | Impostazioni | La tua settimana | Ultimi 7 giorni: 1 con punti | Lun | Mar | Mer | Gio | Ven | Sab | Oggi | Giorni senza auto nelle ultime 15 settimane: 1 | 1 | Oggi | Oggi | Insieme | Insieme | Io | Io | Inizia un tragitto | Parti | Giorni senza auto nelle ultime 15 settimane: 1 | D | 0 km | 10+ km | Sfide in corso | Obiettivo della settimana: Il tuo obiettivo, 150 punti in settimana, per cominciare. 2 di 150 punti | Obiettivo della settimana | ancora 14 ore | Il tuo obiettivo | 150 punti in settimana, per cominciare | 2 di 150 punti · sei indietro sul ritmo | Sfida del mese: Dicembre dei mezzi, 30 viaggi con i mezzi. 0 di 30 viaggi | Sfida del mese | ancora 19 giorni | Dicembre dei mezzi | 30 viaggi con i mezzi | 0 di 30 viaggi · sei indietro sul ritmo | La tua vetrina | Medaglia Primo passo | Primo passo | Tocca una medaglia qui sotto per metterla o toglierla dalla vetrina. | Le tue medaglie | Medaglia Primo passo, in vetrina | Medaglia Primo passo | Primo passo | Oggi | Oggi | Insieme | Insieme | Io | Io | Inizia un tragitto | Parti
+[prova 09:01:35] controllo la CO₂ e apro il germoglio
+[prova 09:02:48] anno: ok
+[prova 09:02:48] apro la classifica
+[prova 09:03:02] creo una lega
+[prova 09:03:19] lega creata, codice KVGDSG
+[prova 09:03:19] un'altra persona entra con il codice e fa 37 punti
+[prova 09:03:30] classifica: Settimana 50 · 7–13 dicembre | Insieme | Invita con il codice della lega | Invita | Leghe | Leghe | Sfide | Sfide | Percorsi | Percorsi | ProvaCI | ProvaCI | Nuova lega | Nuova lega | 2º posto: tu, 2 punti | Tu | 2 | 1º posto: AmicaCI, 37 punti | AmicaCI | 37 | 2 | 1 | 3 | 2º: tu, 2 punti | 2 | Tu | 35 punti da chi hai davanti | 2 | Tieni premuto un nome per segnalare un soprannome offensivo. | Codice d'invito | KVGDSG | Codice d'invito: K V G D S G | Chi lo inserisce da "Nuova lega" entra in questa classifica. | Condividi il codice | Condividi il codice | Esci dalla lega | Oggi | Oggi | Insieme | Insieme | Io | Io | Inizia un tragitto | Parti
+[prova 09:03:38] sfide: Settimana 50 · 7–13 dicembre | Insieme | Leghe | Leghe | Sfide | Sfide | Percorsi | Percorsi | Il germoglio di Vado | Sfida del mese | Dicembre dei mezzi | 30 viaggi con i mezzi · mancano 19 giorni | La corsa del mese in ProvaCI, per punti | Tabellone: 1º AmicaCI, casella 17 di 20; 2º Tu, casella 1 di 20 | 19 | 17 | 16 | 11 | 12 | 13 | 15 | 9 | 8 | 7 | 6 | Via | 2 | 3 | 4 | 1 | AmicaCI | 37 punti | casella 17 | 2 | Tu | 2 punti | casella 1 | Traguardo: chi fa di più entro fine mese | Nessuna sfida in corso. Lanciane una ai compagni di lega. | Nuova sfida | Nuova sfida | Oggi | Oggi | Insieme | Insieme | Io | Io | Inizia un tragitto | Parti
+[prova 09:03:40] apro Backup dalle impostazioni
+[prova 09:04:45] metro a posteriori: sono all'uscita di EUR Fermi
+[prova 09:05:31] metro a posteriori: Tragitto concluso | Riepilogo | +48 | +48 | punti | 12,2 km | 28 min | 1,66 € risparmiati | Nuova medaglia: bronzo: Lunga distanza. 1 tragitti di almeno 10 km senza auto | Medaglia Lunga distanza | Nuova medaglia: bronzo | Lunga distanza | 1 tragitti di almeno 10 km senza auto | Tratti | Metro | Flaminio → EUR Fermi | 12,2 km · 28 min | Dichiarato | +48 | Arrivo verificato dalla posizione, partenza dichiarata | Fine | Fine
+[prova 09:05:37] metro dentro un tragitto: entro a Termini, esco al Colosseo
+[prova 09:07:58] metro dentro un tragitto: Tragitto concluso | Riepilogo | +15 | +15 | punti | 1,4 km | 2 min | 0,19 € risparmiati | Nuova medaglia: bronzo: Giornata perfetta. 1 giorni con tutte e tre le missioni | Medaglia Giornata perfetta | Nuova medaglia: bronzo | Giornata perfetta | 1 giorni con tutte e tre le missioni | Tratti | Metro | Termini → Colosseo | 1,4 km · 2 min | +5 | Linea B: distanza lungo la rete della metro | Verificato | Fine | Fine
+[prova 09:08:03] metro con il tratto ancora a piedi: entro a Termini, esco a Colosseo
+[prova 09:11:21] metro a piedi: Tragitto concluso | Riepilogo | +5 | +5 | punti | 1,4 km | 3 min | 0,19 € risparmiati | Tratti | A piedi | 0 m · 4 s | Dichiarato | +0 | Metro | Termini → Colosseo | 1,4 km · 2 min | +5 | Linea B: distanza lungo la rete della metro | Verificato | A piedi | 42 m · 31 s | Dichiarato | +0 | CO₂ evitata | 230 g | 3 giorni di lavoro di un albero adulto | Un albero adulto ci mette 4 giorni ad assorbirla | Benzina non comprata: circa 0,19 € | Fine | Fine
+[prova 09:13:17] collego Connessione Salute
+[prova 09:13:37] schermata dei permessi: Get started with Health Connect | Health Connect stores and syncs your health and fitness data from different apps.
+
+Fitness and wellness data, including exercise sessions, steps, nutrition, sleep and more
+
+Health records, including vaccines, lab results and more | With Health Connect you can | Share data with your apps
+Choose the data each app can read or write to Health Connect | Manage your settings and privacy
+Change app permissions and manage your data at any time | Go back | Get started
+[prova 09:13:44] dopo la presentazione: Allow Vado to access your fitness and wellness data? | Choose which fitness and wellness data this app can access. This includes data tracked and stored on this device, learn more | If you give read access, the app can read new data and data from the past 30 days | You can learn how Vado handles your data in their privacy policy | Allow all | Allow “Vado” to read | Distance | Exercise | Steps | Don't allow | Allow
+[prova 09:14:22] dopo il collegamento: A piedi, 42 m · 31 s, 10 g di CO₂ evitata, +0 | 42 m · 31 s | 10 g di CO₂ evitata | +0 | A piedi, 0 m · 5 s, +0 | A piedi | 0 m · 5 s | +0 | Metro, Flaminio → Spagna, 745 m · 1 min, Registrato a posteriori, 120 g di CO₂ evitata, +2 | Metro | Flaminio → Spagna | 745 m · 1 min | Registrato a posteriori | +2 | 120 g di CO₂ evitata | Viaggio non registrato?, Aggiungi metro, bus o tram fatti oggi senza avviare Vado | Viaggio non registrato? | Aggiungi metro, bus o tram fatti oggi senza avviare Vado | Tieni premuto un tragitto per segnalarlo o cancellarlo. | Il tuo 2026 con Vado | 26 | Il tuo 2026 con Vado | 15,9 km senza auto, 2,18 € di benzina risparmiati. Sfoglia il tuo anno. | Missioni di oggi | +100 XP presi | Fai 1 km senza auto: completata | Fai 1 km senza auto | +20 XP | Fai 2 tragitti senza auto: completata | Fai 2 tragitti senza auto | +20 XP | Arriva a 60 punti: completata | Arriva 
+[prova 09:15:30] pulizia del server: ok
+[prova 09:15:30] RIUSCITA: percorsi 210 m, misurati 205.0 m (app aperta None, dopo il secondo piano None); permessi: ['Allow Vado to access this device’s location?', 'Allow Vado to send you notifications?']; percorsi: ok; germoglio: ok; storico: ok; bus: ok; classifica: ok; backup: ok; metro: ok; metro a piedi: ok; avvio rapido: ok; viaggio dimenticato: ok; Connessione Salute: collegata
+::notice::Prova riuscita: percorsi 210 m, misurati 205.0 m (app aperta None, dopo il secondo piano None); permessi: ['Allow Vado to access this device’s location?', 'Allow Vado to send you notifications?']; percorsi: ok; germoglio: ok; storico: ok; bus: ok; classifica: ok; backup: ok; metro: ok; metro a piedi: ok; avvio rapido: ok; viaggio dimenticato: ok; Connessione Salute: collegata
